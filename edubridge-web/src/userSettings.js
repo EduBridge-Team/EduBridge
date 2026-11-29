@@ -51,13 +51,9 @@ export async function saveUserSettings(patch) {
   const optimistic = publish({ ...getCachedUserSettings(), ...patch })
   if (!getToken()) return optimistic
 
-  try {
-    const data = await updateUserSettings(patch)
-    lastFetchedAt = Date.now()
-    return publish(data.settings || optimistic)
-  } catch (error) {
-    throw error
-  }
+  const data = await updateUserSettings(patch)
+  lastFetchedAt = Date.now()
+  return publish(data.settings || optimistic)
 }
 
 export function useUserSettings() {

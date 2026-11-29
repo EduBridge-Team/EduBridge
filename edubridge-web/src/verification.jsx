@@ -12,7 +12,6 @@ export function VerificationProvider({ children }) {
   const { pathname } = useLocation()
   const token = getToken()
   const user = getUser()
-  const role = user?.role
   const exempt = isIdentityVerificationExempt(user)
   const [state, setState] = useState({ token: null, loading: true, verification: null, error: '' })
   const sequence = useRef(0)

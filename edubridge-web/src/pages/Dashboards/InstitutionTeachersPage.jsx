@@ -255,7 +255,7 @@ export default function InstitutionTeachersPage() {
     setDocumentSaving(true); setError(''); setMessage('')
     try {
       const payload = Object.fromEntries(Object.entries(documentDraft).map(([key, value]) => [key, value || null]))
-      const result = await createJabaliaTeacherDocument(slug, schoolId, selectedHistoryTeacher, payload)
+      await createJabaliaTeacherDocument(slug, schoolId, selectedHistoryTeacher, payload)
       const updated = await fetchJabaliaTeacherDocuments(slug, schoolId, selectedHistoryTeacher, 1)
       setDocuments(updated.documents?.data || [])
       setDocumentPage(updated.documents || { current_page: 1, last_page: 1, total: 0 })

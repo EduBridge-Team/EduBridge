@@ -10,7 +10,6 @@ function SubmissionFile({ url }) {
   return <><button type="button" className="btn outline small" onClick={() => openProtectedFile(url).catch((err) => setError(err.message))}>فتح الملف</button>{error && <small role="alert">{error}</small>}</>
 }
 export function HomeworkCreateForm({
-  attachments,
   busy,
   children,
   draft,

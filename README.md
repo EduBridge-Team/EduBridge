@@ -2,14 +2,14 @@
 
 > Production/documentation review: 2026-10-05
 
-EduBridge is a bilingual Arabic/English education and accessibility platform with a Laravel API, React/Vite web application, Flutter mobile application, PostgreSQL database, Cloudflare edge, and Oracle-hosted Docker production stack.
+EduBridge is a bilingual Arabic/English education and accessibility platform with a Laravel API, React web application (bundled with esbuild), Flutter mobile application, PostgreSQL database, Cloudflare edge, and Oracle-hosted Docker production stack.
 
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
 | `edubridge-api-laravel/` | Laravel 13 API |
-| `edubridge-web/` | React + Vite web application |
+| `edubridge-web/` | React web application (esbuild build scripts) |
 | `edubridge-app/` | Flutter mobile application |
 | `deploy/` | Oracle, Caddy, Cloudflare, backup and smoke-test assets |
 | `docs/` | Technical, security, deployment, schema and role documentation |
@@ -21,7 +21,7 @@ Start with [`docs/README.md`](docs/README.md) for the complete documentation map
 ## Technology stack
 
 - **Backend:** Laravel 13 / PHP 8.4
-- **Web:** React + Vite + React Router
+- **Web:** React + React Router, bundled with esbuild (`edubridge-web/scripts/build-web.mjs`)
 - **Mobile:** Flutter
 - **Database:** PostgreSQL 17
 - **Authentication:** JWT with server-side account/credential validation
@@ -55,7 +55,7 @@ npm install
 npm run dev
 ```
 
-Default Vite development URL: `http://localhost:5173`.
+Default development URL: `http://localhost:5173` (esbuild dev server). Build-time settings still use the `VITE_` prefix for compatibility: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`, `VITE_INSTITUTION_SLUG`, `VITE_FACEBOOK_URL`.
 
 ### Mobile
 

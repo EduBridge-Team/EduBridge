@@ -7,7 +7,7 @@ The web frontend provides role-based dashboards and workflows for parents, teach
 ## Tech stack
 
 - React
-- Vite
+- esbuild (custom scripts in `scripts/`)
 - React Router
 - REST API integration with Laravel
 - Role-based UI and routing
@@ -44,7 +44,7 @@ For production, the public API is:
 https://api.edubridge.win
 ```
 
-Environment-specific API configuration should be provided through Vite environment variables and deployment configuration rather than hard-coded secrets.
+Environment-specific API configuration should be provided through the `VITE_`-prefixed build environment variables read by `scripts/build-web.mjs` and deployment configuration rather than hard-coded secrets.
 
 ## Main capabilities
 
@@ -81,7 +81,7 @@ Production is built and deployed on Oracle through `deploy/oracle-deploy.sh` and
 ## التقنيات
 
 - React
-- Vite
+- esbuild (custom scripts in `scripts/`)
 - React Router
 - تكامل REST API مع Laravel
 - واجهة ومسارات حسب الدور
@@ -118,7 +118,7 @@ npm run build
 https://api.edubridge.win
 ```
 
-يجب ضبط عنوان الـAPI حسب البيئة من خلال متغيرات Vite وإعدادات النشر، وعدم تضمين أي أسرار مباشرة في الكود.
+يجب ضبط عنوان الـAPI حسب البيئة من خلال متغيرات البناء التي تبدأ بـ `VITE_` في `scripts/build-web.mjs` وإعدادات النشر، وعدم تضمين أي أسرار مباشرة في الكود.
 
 ## الوظائف الرئيسية
 
