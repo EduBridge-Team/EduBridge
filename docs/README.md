@@ -18,6 +18,8 @@ This directory is the entry point for EduBridge technical and operational docume
 | `../deploy/cloudflare-edge-hardening.md` | Active Cloudflare rules and edge/origin checklist | Updated to current configured controls |
 | `../deploy/caddy-cloudflare-snippet.caddy` | Tracked Caddy production template | Canonically formatted; single public CSP; trusted Cloudflare real-IP handling |
 | `../deploy/security-smoke.sh` | Public HTTPS/security regression checks | Verifies security headers and exactly one CSP header |
+| `../deploy/cloudflare-proxy-smoke.sh` | Cloudflare/origin bypass verification | Run from outside the Oracle VPS with the origin IP supplied |
+| `DOCUMENTATION_POLICY.md` | Documentation source of truth, ownership, and maintenance rules | Keep operational claims aligned with code and live configuration |
 
 ## Architecture and product
 
@@ -45,6 +47,8 @@ This directory is the entry point for EduBridge technical and operational docume
 |---|---|
 | `../deploy/lesson-category-upgrade.md` | Lesson-category upgrade note |
 | `../deploy/institutions-jabalia.md` | Isolated Jabalia deployment and operations |
+| `JABALIA_V2_UNIFIED_REQUIREMENTS_AR.md` | Confirmed Jabalia requirements and Laravel/React/Flutter gap matrix |
+| `JABALIA_COMPLETION_AUDIT.md` | Phase-by-phase Jabalia completion evidence and remaining acceptance gates |
 
 ## Production facts to keep consistent across documentation
 
