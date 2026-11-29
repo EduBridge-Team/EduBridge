@@ -1,6 +1,6 @@
 # EduBridge documentation index
 
-> Documentation review: 2026-10-12
+> Documentation review: 2026-11-30
 
 This directory is the entry point for EduBridge technical and operational documentation. Production behavior is defined by the code and deployment configuration in `main`; documentation should be updated in the same pull request whenever production architecture, security controls, roles, schema, or release procedures change.
 
@@ -11,15 +11,19 @@ This directory is the entry point for EduBridge technical and operational docume
 | `ORACLE_DEPLOYMENT.md` | Oracle VPS topology, Docker, deploy, backup, rollback and Caddy workflow | Updated for Cloudflare-proxied production and origin lockdown |
 | `CLOUDFLARE_PROXY_CUTOVER.md` | Cloudflare proxy, trusted client IPs, firewall, TLS and origin-bypass validation | Cutover completed; records current production state and remaining TLS-renewal/upload follow-ups |
 | `AUDIT_SECURITY_ROLLOUT.md` | Security architecture and rollout verification | Updated to include API abuse controls, Cloudflare/Caddy hardening and current validation |
+| `DISASTER_RECOVERY.md` | Concise recovery evidence, limitations, and links to the detailed runbook | Updated with independent 2026-11-29 database restore evidence |
+| `DISASTER_RECOVERY_RUNBOOK.md` | Operational incident checklist, isolated restore procedures for PostgreSQL/MariaDB/MongoDB/Redis, object recovery, cutover, rollback, and readiness gaps | Database-level recovery verified; full application failover remains unverified |
+| `OFFSITE_BACKUP_OPERATIONS.md` | Live backup VM, encrypted R2/Jabalia/Google Drive replication, systemd, Telegram/Healthchecks.io and secure recovery keys | Host-managed configuration; verify live state before changes |
+| `INCIDENT_RESPONSE.md` | Evidence, containment and escalation | Assign incident owner, contacts, RPO/RTO and approval obligations |
 | `../deploy/cloudflare-edge-hardening.md` | Active Cloudflare rules and edge/origin checklist | Updated to current configured controls |
 | `../deploy/caddy-cloudflare-snippet.caddy` | Tracked Caddy production template | Canonically formatted; single public CSP; trusted Cloudflare real-IP handling |
 | `../deploy/security-smoke.sh` | Public HTTPS/security regression checks | Verifies security headers and exactly one CSP header |
-| `../deploy/cloudflare-proxy-smoke.sh` | Cloudflare/origin bypass verification | Use from outside the Oracle VPS with the origin IP supplied |
 
 ## Architecture and product
 
 | Document | Purpose |
 |---|---|
+| `ARCHITECTURE.md` | Independent main and Jabalia deployments, database and R2 bucket mapping |
 | `DATABASE_SCHEMA.md` | Database/schema notes; Laravel migrations remain the source of truth |
 | `ROLES_AND_PERMISSIONS.md` | Role and permission model |
 | `EDUCATIONAL_ONLY_ALIGNMENT.md` | Educational scope/alignment notes |
@@ -40,14 +44,15 @@ This directory is the entry point for EduBridge technical and operational docume
 | Document | Purpose |
 |---|---|
 | `../deploy/lesson-category-upgrade.md` | Lesson-category upgrade note |
+| `../deploy/institutions-jabalia.md` | Isolated Jabalia deployment and operations |
 
 ## Production facts to keep consistent across documentation
 
 - Public web: `https://edubridge.win`.
 - Public API: `https://api.edubridge.win`.
 - Both public hosts are proxied through Cloudflare.
-- Web container: `127.0.0.1:8082` only.
-- API container: `127.0.0.1:8081` only.
+- Web container: `127.0.0.1:8082`.
+- API container: `127.0.0.1:8081`.
 - PostgreSQL 17 is private to Docker.
 - Caddy is the origin reverse proxy and trusted Cloudflare real-IP boundary.
 - The public website must emit exactly one CSP header.
@@ -72,22 +77,18 @@ EDUBRIDGE_ORIGIN_IP=<ORACLE_PUBLIC_IP> ./deploy/cloudflare-proxy-smoke.sh
 
 Do not record secrets, private keys, real user data, JWTs, database passwords or Cloudflare API tokens in documentation.
 
-## Current institutions, storage and recovery docs (2026-10-09)
+## Storage, recovery, and incident response
 
-| Guide | Purpose |
-| --- | --- |
-| [Architecture](ARCHITECTURE.md) | Independent main and Jabalia deployments, database and R2 bucket mapping |
-| [Storage and media](STORAGE_AND_MEDIA.md) | Privacy, deletion failure modes, media backup requirements |
-| [Disaster recovery](DISASTER_RECOVERY.md) | PostgreSQL restore evidence, recovery limitations and isolated-drill requirements |
-| [Offsite backup operations](OFFSITE_BACKUP_OPERATIONS.md) | Live backup VM, encrypted R2/Jabalia/Google Drive replication, systemd, Telegram/Healthchecks.io and secure recovery keys |
-| [Incident response](INCIDENT_RESPONSE.md) | Evidence, containment and escalation |
-| [Release checklist](RELEASE_CHECKLIST.md) | PR, deployment, field pilot verification |
-| [Documentation policy](DOCUMENTATION_POLICY.md) | Source of truth, ownership and maintenance |
-| [Jabalia unified requirements V2 (AR)](JABALIA_V2_UNIFIED_REQUIREMENTS_AR.md) | Consolidated confirmed requirements, Laravel/React/Flutter gap matrix and pilot acceptance backlog (2026-11-05) |
-| [Jabalia completion audit](JABALIA_COMPLETION_AUDIT.md) | Phase-by-phase repository evidence, missing pilot checks, prioritized P0–P2 acceptance gates |
-| [Jabalia deployment](../deploy/institutions-jabalia.md) | Isolated stack, first-time onboarding vs repeat deploy |
+The main site and Jabalia currently have **separate PostgreSQL containers and R2 buckets**. PostgreSQL dump backups do not include R2 objects. Database recovery, object recovery, and full application failover are separate exercises and must not be conflated.
 
-Important: the main site and Jabalia currently have **separate PostgreSQL containers and R2 buckets**. Older descriptions of only the main ports/API are not complete descriptions of all production deployments. PostgreSQL dump backups do not include R2 objects.
+- [Storage and media](STORAGE_AND_MEDIA.md): privacy, object storage, backup and recovery limitations.
+- [Disaster recovery](DISASTER_RECOVERY.md): dated restore evidence and readiness gaps.
+- [Disaster Recovery Runbook](DISASTER_RECOVERY_RUNBOOK.md): detailed operational sequence and safe isolated restore procedures.
+- [Offsite backup operations](OFFSITE_BACKUP_OPERATIONS.md): host-managed backup VM, encrypted R2/Google Drive copies, timers, key custody and monitoring.
+- [Incident response](INCIDENT_RESPONSE.md): incident evidence, containment and escalation.
+- [Release checklist](RELEASE_CHECKLIST.md): PR, deployment, field pilot verification.
+
+**Recovery status:** database-level restores for PostgreSQL, MariaDB, MongoDB, and Redis were demonstrated on the independent backup VM on 2026-11-29. Full application failover, complete R2 media/private-object recovery, complete secret escrow recovery, approved RPO/RTO, and DNS/TLS cutover/failback remain open.
 
 ## Web QA evidence — 2026-11-10
 
