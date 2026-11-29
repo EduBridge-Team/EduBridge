@@ -72,7 +72,7 @@ curl -I https://api.edubridge.win/api/health
 From a machine outside the VPS:
 
 ```bash
-EDUBRIDGE_ORIGIN_IP=<ORACLE_PUBLIC_IP> ./deploy/cloudflare-proxy-smoke.sh
+EDUBRIDGE_ORIGIN_IP=YOUR_ORACLE_PUBLIC_IP ./deploy/cloudflare-proxy-smoke.sh
 ```
 
 Do not record secrets, private keys, real user data, JWTs, database passwords or Cloudflare API tokens in documentation.
