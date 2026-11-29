@@ -10,6 +10,7 @@ const env = {
   VITE_API_URL: process.env.VITE_API_URL || '/api',
   VITE_GOOGLE_CLIENT_ID: process.env.VITE_GOOGLE_CLIENT_ID || '',
   VITE_INSTITUTION_SLUG: process.env.VITE_INSTITUTION_SLUG || '',
+  VITE_FACEBOOK_URL: process.env.VITE_FACEBOOK_URL || '',
 }
 const shared = {
   entryPoints: [join(root, 'src/main.jsx')],

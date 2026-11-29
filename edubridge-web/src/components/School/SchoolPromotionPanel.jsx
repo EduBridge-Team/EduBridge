@@ -55,7 +55,7 @@ export default function SchoolPromotionPanel({ years = [], schoolId, onSaved }) 
     setError(''); setPreview(null); setConfirmed(false)
     let draft
     try { draft = schoolPromotionDraft(roster, choices) }
-    catch (err) { setError(t('يجب تحديد قرار ووجهة صحيحة لكل طالب.', 'Select a valid decision and destination for every student.')); return }
+    catch { setError(t('يجب تحديد قرار ووجهة صحيحة لكل طالب.', 'Select a valid decision and destination for every student.')); return }
     pending.current = true; setBusy(true)
     try {
       const result = await request('/school/annual-promotion/preview', {
@@ -81,7 +81,7 @@ export default function SchoolPromotionPanel({ years = [], schoolId, onSaved }) 
       })
       setReceipt(checkPromotionReceipt(result, roster, operationKey))
       onSaved?.()
-    } catch (err) {
+    } catch {
       // A network/invalid-response error cannot prove whether the server committed.
       // Never resubmit until the operation ID has been checked.
       setUncertain(true); setPreview(null); setConfirmed(false)
@@ -95,7 +95,7 @@ export default function SchoolPromotionPanel({ years = [], schoolId, onSaved }) 
       const result = await request('/school/annual-promotion/operations/' + encodeURIComponent(operationKey))
       setReceipt(checkPromotionReceipt(result, roster, operationKey))
       setUncertain(false); onSaved?.()
-    } catch (err) {
+    } catch {
       setError(t('تعذر تأكيد نتيجة العملية. لا تعاود الاعتماد قبل مراجعة سجل العمليات.', 'Could not confirm the operation. Do not retry before reviewing the operation history.'))
     } finally { pending.current = false; setBusy(false) }
   }
