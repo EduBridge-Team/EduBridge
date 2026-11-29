@@ -114,9 +114,9 @@ The recovery VM was Ubuntu 24.04.5 LTS, x86-64. Tools available during the recor
 | MongoDB Database Tools | 100.18.0 |
 | MongoDB Shell | 2.14.3 |
 | Redis binaries | 7.4.12 under `/opt/redis-7.4.12/bin` |
-| Docker | Not installed on the recovery VM during the drill |
+| Docker | Not used for the recorded native database restore tests |
 
-MariaDB and MongoDB systemd units were masked and inactive during the recorded tests. Redis was installed as standalone binaries, not as an enabled service. PostgreSQL had no pre-existing cluster when inspected. Re-check all of this before a future drill; do not assume package versions or service states remain unchanged.
+MariaDB and MongoDB systemd units were masked and inactive during the recorded tests. Redis was installed as standalone binaries, not as an enabled service. The temporary PostgreSQL test cluster was removed after verification. Re-check all of this before a future drill; do not assume package versions or service states remain unchanged.
 
 ## 5. Start-of-incident checklist
 
@@ -195,7 +195,7 @@ STAGE="$(mktemp -d /tmp/edubridge-restore.XXXXXX)"
 chmod 700 "$STAGE"
 
 restic --no-lock dump "$SNAPSHOT" \
-  EXACT_ARCHIVE_PATH_FROM_RESTIC_LS \
+  "EXACT_ARCHIVE_PATH_FROM_RESTIC_LS" \
   > "$STAGE/restore.archive"
 
 test -s "$STAGE/restore.archive"
@@ -217,7 +217,7 @@ Use the already installed recovery tools where possible. The following are proce
 - Verify expected table counts, valid indexes, validated constraints, database size, and non-sensitive aggregate counts.
 - Stop the temporary cluster cleanly and remove only its own temporary directory.
 
-Repository scripts `deploy/main-isolated-restore-drill.sh` and `deploy/jabalia-isolated-restore-drill.sh` describe disposable PostgreSQL drills for their documented source/archive formats. Review their prerequisites and arguments before use. The recovery VM did not have Docker during the recorded native PostgreSQL tests; do not assume Docker-based scripts can run there unchanged.
+Repository scripts `deploy/main-isolated-restore-drill.sh` and `deploy/jabalia-isolated-restore-drill.sh` describe disposable PostgreSQL drills for their documented source/archive formats. Review their prerequisites and arguments before use. The recorded PostgreSQL restore used native PostgreSQL tools rather than a Docker-based drill. Review script prerequisites before using the repository's Docker-based drills on the recovery VM.
 
 ### 7.2 MariaDB 11.4
 
@@ -281,7 +281,7 @@ See [Storage and media](STORAGE_AND_MEDIA.md) and [Offsite backup operations](OF
 
 ## 9. Application recovery and production cutover
 
-A database restore is not a running application. The recovery VM used for the recorded drill did not have Docker installed and was not tested as an application host. Provision or approve an application-capable recovery environment before claiming application failover readiness.
+A database restore is not a running application. Docker-based application recovery was not tested on the recovery VM during the recorded drill. Provision or approve an application-capable recovery environment before claiming application failover readiness.
 
 Before starting an application stack:
 
