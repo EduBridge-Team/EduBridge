@@ -180,7 +180,7 @@ restic --no-lock snapshots --tag oracle-primary --latest 10
 Choose a snapshot only after comparing its UTC time, tags, and included paths with the incident's required recovery point. List candidate paths before extraction:
 
 ```bash
-SNAPSHOT=<approved-full-snapshot-id>
+SNAPSHOT=APPROVED_FULL_SNAPSHOT_ID
 restic --no-lock ls "$SNAPSHOT" /home/ubuntu/project-backups
 restic --no-lock ls "$SNAPSHOT" /home/ubuntu/edubridge-backups
 restic --no-lock ls "$SNAPSHOT" /home/ubuntu/jabalia-backups
@@ -195,7 +195,7 @@ STAGE="$(mktemp -d /tmp/edubridge-restore.XXXXXX)"
 chmod 700 "$STAGE"
 
 restic --no-lock dump "$SNAPSHOT" \
-  <exact-path-from-restic-ls> \
+  EXACT_ARCHIVE_PATH_FROM_RESTIC_LS \
   > "$STAGE/restore.archive"
 
 test -s "$STAGE/restore.archive"
@@ -233,7 +233,7 @@ Repository scripts `deploy/main-isolated-restore-drill.sh` and `deploy/jabalia-i
 - Validate the gzip archive with `gzip -t`.
 - Use a fresh temporary `dbPath`, owned by the `mongodb` OS user.
 - Start a temporary `mongod` bound only to loopback on a unique port; never bind to `0.0.0.0` or a public interface.
-- Restore with `mongorestore --gzip --archive=<archive> --stopOnError`.
+- Restore with `mongorestore --gzip --archive=ARCHIVE_PATH --stopOnError`.
 - Verify the expected database, collection count, aggregate document count, and index restoration. Do not print private documents.
 - Stop the exact temporary process and remove only its temporary data directory.
 
