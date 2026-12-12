@@ -27,7 +27,8 @@ jobs:
           from pathlib import Path
           script = Path("scripts/jabalia-synthetic-version-retention-drill.sh").read_text()
           required = (
-              'hostname -s', 'edubridge-backup', 'EUID',
+              'hostname -s', 'backup', 'EUID',
+              'production hosts yalla-server and primary are forbidden',
               '/dev/shm', 'RCLONE_CONFIG_BACKUPCRYPT_REMOTE',
               'synthetic-recovery-drills/$RUN_ID', '--backup-dir "$VERSIONS"',
               '--ignore-times', 'rclone check', '--download',
@@ -46,14 +47,40 @@ jobs:
                   raise SystemExit('BLOCKER: forbidden backup data operation')
           print('PASS: historical-version script guards verified')
           PY
-      - name: Fail closed on non backup host and missing explicit opt-in
+      - name: Fail closed on production, legacy and CI hosts
         run: |
           set -euo pipefail
           script=scripts/jabalia-synthetic-version-retention-drill.sh
           if bash "$script" >/dev/null 2>&1; then
-            echo 'BLOCKER: missing --execute accepted' >&2; exit 1
+            echo 'BLOCKER: missing --execute accepted' >&2
+            exit 1
           fi
-          if bash "$script" --execute >/dev/null 2>&1; then
-            echo 'BLOCKER: CI host executed remote drill' >&2; exit 1
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          for host in edubridge-backup yalla-server primary; do
+            fake="$tmp/$host"
+            mkdir -p "$fake"
+            printf '#!/bin/sh\necho %s\n' "$host" > "$fake/hostname"
+            chmod +x "$fake/hostname"
+            set +e
+            output="$(PATH="$fake:$PATH" bash "$script" --execute 2>&1)"
+            status=$?
+            set -e
+            if [[ "$status" -ne 2 || "$output" != *"REFUSED: non-root operator on backup only"* ]]; then
+              echo "BLOCKER: unsafe host was not rejected: $host" >&2
+              exit 1
+            fi
+          done
+          fake_backup="$tmp/backup"
+          mkdir -p "$fake_backup"
+          printf '#!/bin/sh\necho backup\n' > "$fake_backup/hostname"
+          chmod +x "$fake_backup/hostname"
+          set +e
+          output="$(PATH="$fake_backup" /bin/bash "$script" --execute 2>&1)"
+          status=$?
+          set -e
+          if [[ "$status" -ne 2 || "$output" != *"BLOCKER: prerequisite missing"* ]]; then
+            echo 'BLOCKER: backup hostname did not pass the host guard safely' >&2
+            exit 1
           fi
-          echo 'PASS: no GitHub-hosted cloud writes'
+          echo 'PASS: only backup passes the host guard; production and legacy names are refused'

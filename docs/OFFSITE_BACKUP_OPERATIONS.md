@@ -2,9 +2,11 @@
 
 **Operational snapshot: 2026-10-12.** This documents the running backup VM configuration verified interactively; the backup VM's scripts, systemd overrides, secrets and schedules are **host-managed**, not deployed from this repository. Verify the live host before changes. Use UTC throughout.
 
+**Current host identity update (2026-12-12):** The recovery VM's OS hostname is `backup`, renamed from `edubridge-backup` on 2026-12-10. Historical observations below retain the hostname used at their recorded dates. Use `backup` for current interactive commands. Existing `edubridge-backup-*` systemd unit and timer names remain unchanged; they are service identifiers, not the OS hostname.
+
 ## Scope and topology
 
-- Production Oracle host: `yalla-server`; backup Oracle VM: `edubridge-backup`. Their 10.0.0.0/16 VCN ranges overlap and are **not** evidence of working private network connectivity. A restricted, read-only SSH forced command is used to retrieve Jabalia database archives.
+- Production Oracle host: `yalla-server`; current backup Oracle VM hostname: `backup` (formerly `edubridge-backup`). Their 10.0.0.0/16 VCN ranges overlap and are **not** evidence of working private network connectivity. A restricted, read-only SSH forced command is used to retrieve Jabalia database archives.
 - Main and Jabalia run separate PostgreSQL 17 instances. A PostgreSQL dump **does not** contain R2 media.
 - Restricted R2 remote `r2source:` provides read-only access to **four** buckets: `edubridge-media`, `edubridge-private`, `edubridge-jabalia-media`, and `edubridge-jabalia-private`. The main database backup is also uploaded separately to private R2 by the production backup process.
 - `backupcrypt:` is an rclone crypt remote backed by `/srv/edubridge-backups/encrypted` on the backup VM. The R2 mirror and Jabalia dump are stored there encrypted, including timestamped old versions.
@@ -13,7 +15,7 @@
 
 ## Live tasks, schedules and validation
 
-| Task on `edubridge-backup` | Systemd timer | Scheduled UTC | Success marker |
+| Task on `backup` (unit names retained) | Systemd timer | Scheduled UTC | Success marker |
 | --- | --- | --- | --- |
 | Encrypted R2 mirror | `edubridge-r2-backup.timer` | Around 03:00 daily | `/home/ubuntu/backup-scripts/last-success` |
 | Jabalia encrypted PostgreSQL archive pull | `edubridge-jabalia-db-pull.timer` | Around 04:30 daily | `/home/ubuntu/backup-scripts/last-success-jabalia` |
@@ -22,7 +24,7 @@
 
 The production Jabalia database archive is generated around **04:00 UTC** by `jabalia-backup.timer` on the production host; this is a different service from the pull timer on the backup VM. Service/timer names and exact scheduling must be validated against the host, not assumed from this document.
 
-On `edubridge-backup`, run read-only diagnostics:
+On `backup` (formerly `edubridge-backup`), run read-only diagnostics:
 
 ```bash
 systemctl list-timers --all edubridge-r2-backup.timer edubridge-jabalia-db-pull.timer edubridge-gdrive-offsite.timer edubridge-backup-health.timer --no-pager --full
@@ -43,7 +45,7 @@ The health systemd service also has an `ExecStartPost` drop-in that invokes `/ho
 ## Non-destructive verification
 
 ```bash
-# On edubridge-backup; reads only.
+# On backup; reads only.
 rclone listremotes
 rclone size gdrive-offsite:EduBridge-Encrypted-Offsite-Backups/data
 rclone check /srv/edubridge-backups/encrypted \

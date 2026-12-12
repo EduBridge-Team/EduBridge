@@ -15,6 +15,13 @@ spec.loader.exec_module(module)
 
 
 class ReadonlyAuditTests(unittest.TestCase):
+    def test_only_current_backup_hostname_and_nonroot_operator_are_allowed(self):
+        self.assertTrue(module.is_allowed_backup_operator("backup", 1000))
+        self.assertTrue(module.is_allowed_backup_operator("backup.internal", 1000))
+        for hostname in ("edubridge-backup", "yalla-server", "primary", "other-host"):
+            with self.subTest(hostname=hostname):
+                self.assertFalse(module.is_allowed_backup_operator(hostname, 1000))
+        self.assertFalse(module.is_allowed_backup_operator("backup", 0))
     def test_only_returns_aggregate_not_sensitive_paths(self):
         inventory = [
             {"Path": "private/synthetic-one.dump", "Size": 12, "ModTime": "2026-11-09T04:30:00Z"},

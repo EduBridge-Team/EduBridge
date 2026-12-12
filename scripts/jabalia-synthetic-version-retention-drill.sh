@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Synthetic-only historical version recovery, with a new isolated Drive prefix.
+# Synthetic-only historical version recovery, restricted to the renamed backup VM.
 set -Eeuo pipefail
 umask 077
 if [[ "$#" -ne 1 || "$1" != "--execute" ]]; then
   echo "Usage: bash scripts/jabalia-synthetic-version-retention-drill.sh --execute" >&2
   exit 2
 fi
-if [[ "$(hostname -s)" != edubridge-backup || "$EUID" -eq 0 ]]; then
-  echo "REFUSED: non-root operator on edubridge-backup only" >&2
+if [[ "$(hostname -s)" != backup || "$EUID" -eq 0 ]]; then
+  echo "REFUSED: non-root operator on backup only; production hosts yalla-server and primary are forbidden" >&2
   exit 2
 fi
 for cmd in rclone python3 mktemp df; do
