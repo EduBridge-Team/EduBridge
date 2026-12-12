@@ -36,13 +36,18 @@ jobs:
           from pathlib import Path
           script = Path('scripts/jabalia_backup_readonly_audit.py').read_text()
           required = (
-              'edubridge-backup', 'rclone', 'lsjson',
+              'backup', 'is_allowed_backup_operator', 'rclone', 'lsjson',
               'listremotes', 'stat.S_IMODE', 'rclone-recovery-20261012.conf.gpg',
               'last-success-jabalia', 'UNVERIFIED', 'NOT MEASURED', 'PENDING',
           )
           for item in required:
               if item not in script:
                   raise SystemExit('BLOCKER: missing audit guard')
+          tests = Path('scripts/test_jabalia_backup_readonly_audit.py').read_text()
+          for item in ('backup', 'edubridge-backup', 'yalla-server', 'primary',
+                       'is_allowed_backup_operator'):
+              if item not in tests:
+                  raise SystemExit('BLOCKER: backup host allowlist regression test missing')
           forbidden = (
               '"sync"', "'sync'", '"delete"', "'delete'", '"purge"', "'purge'",
               'pg_restore', 'docker exec', 'config show', 'rclone.conf --',

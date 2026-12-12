@@ -11,6 +11,8 @@ This runbook is the operational companion to [Database and R2 disaster recovery]
 
 It records operator-provided evidence and the safe recovery sequence. It is not proof that a production failover has been performed. Re-check live host state, timers, backup freshness, permissions, and secrets before using it.
 
+> **Current host labels (2026-12-12):** Production host `yalla-server` (proposed `primary`, not applied); recovery VM `backup` (formerly `edubridge-backup`, renamed 2026-12-10). Historical restore records below retain the hostname used at the time. Existing `edubridge-backup-*` service/timer names remain unchanged.
+
 ## 1. Recovery status and decision
 
 ### Verified
@@ -42,7 +44,7 @@ The current documented production topology is:
 - Jabalia has its own API/web containers, PostgreSQL data, secrets, and object-storage buckets.
 - The independent backup VM stores encrypted offsite copies and has read-only access to the primary Restic repository and the configured R2 source buckets.
 
-Host labels used in the operations notes are `yalla-server` (primary) and `edubridge-backup` (recovery/offsite backup VM). Their live configuration is host-managed. Repository documentation does not deploy their systemd units, credentials, rclone configuration, Restic configuration, or monitoring secrets.
+Current host labels are `yalla-server` (production; proposed `primary`, not applied) and `backup` (recovery/offsite backup VM; formerly `edubridge-backup`). Their live configuration is host-managed. Repository documentation does not deploy their systemd units, credentials, rclone configuration, Restic configuration, or monitoring secrets.
 
 See [Architecture](ARCHITECTURE.md) and [Offsite backup operations](OFFSITE_BACKUP_OPERATIONS.md) for the documented storage and timer design.
 

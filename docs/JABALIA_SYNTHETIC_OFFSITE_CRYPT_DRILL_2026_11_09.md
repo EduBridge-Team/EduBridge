@@ -6,7 +6,7 @@ The encrypted Google Drive offsite copy has already been independently fetched a
 
 ## Operational prerequisites (backup VM only)
 
-- Log in as the normal, unprivileged backup operator on `edubridge-backup`, **not** `yalla-server`.
+- Log in as the normal, unprivileged backup operator on `backup` (formerly `edubridge-backup`, renamed 2026-12-10), **not** `yalla-server` or `primary`.
 - The existing `backupcrypt:` rclone crypt remote must already be configured with its correct authorized keys. The `gdrive-offsite:` remote must allow writing to a new drill-only path. Do not show or export configs/keys/tokens.
 - Confirm the scheduled offsite service is not actively uploading when performing a drill; a dedicated subfolder keeps the artifacts separate.
 - At least 16 MiB free under `/dev/shm`, Python 3, Bash and rclone.
@@ -19,7 +19,7 @@ bash -n scripts/jabalia-synthetic-offsite-roundtrip.sh
 bash scripts/jabalia-synthetic-offsite-roundtrip.sh --execute
 ```
 
-This drill intentionally refuses every host except `edubridge-backup`, refuses root, and does not use any real backup data. It writes two synthetic nonempty objects into a new private RAM-backed temp directory, encrypts with the configured crypt remote but temporarily overrides its encrypted backing path to that RAM directory using `RCLONE_CONFIG_BACKUPCRYPT_REMOTE`. It then uploads **only encrypted backing files** via `rclone copy` to:
+This drill intentionally refuses every host except `backup`; it rejects the production hostnames `yalla-server` and `primary`, refuses root, and does not use any real backup data. It writes two synthetic nonempty objects into a new private RAM-backed temp directory, encrypts with the configured crypt remote but temporarily overrides its encrypted backing path to that RAM directory using `RCLONE_CONFIG_BACKUPCRYPT_REMOTE`. It then uploads **only encrypted backing files** via `rclone copy` to:
 
 ```text
 gdrive-offsite:EduBridge-Encrypted-Offsite-Backups/synthetic-recovery-drills/<unique-UTC-id>

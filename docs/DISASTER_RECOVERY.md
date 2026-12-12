@@ -2,6 +2,8 @@
 
 Reviewed 2026-11-30. Recovery drills must use isolated resources only. This page is the concise evidence summary; follow the detailed [Disaster Recovery Runbook](DISASTER_RECOVERY_RUNBOOK.md) for incident preparation, safe restore procedures, application recovery, cutover, rollback, and open actions.
 
+**Current host identity update (2026-12-12):** The independent recovery VM's OS hostname is `backup`, renamed from `edubridge-backup` on 2026-12-10. The dated recovery evidence below retains the historical hostname in use when each drill was performed.
+
 ## Latest independent recovery evidence — 2026-11-29
 
 The independent recovery VM (`edubridge-backup`) opened the primary Restic repository on Cloudflare R2 using a separate read-only credential and separately stored Restic password. Snapshot `903394a2` (2026-11-29 20:09:16 UTC, tag `oracle-primary`) was used for the recorded tests.
