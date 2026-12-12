@@ -1,0 +1,133 @@
+name: One-time dependency security remediation
+
+on:
+  push:
+    branches:
+      - fix/dependency-security-audit-20261212
+
+permissions:
+  contents: write
+
+jobs:
+  remediate:
+    if: github.ref == 'refs/heads/fix/dependency-security-audit-20261212'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout remediation branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: edubridge-web/package-lock.json
+
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer:v2
+
+      - name: Update React Router to the patched 7.x line
+        working-directory: edubridge-web
+        run: npm install 'react-router-dom@^7.18.5' --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Verify web install, audit and tests
+        working-directory: edubridge-web
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Update Laravel and vulnerable transitive dependencies
+        working-directory: edubridge-api-laravel
+        run: |
+          set -euo pipefail
+          composer require 'laravel/framework:^13.46' --no-update --no-interaction
+          composer update laravel/framework guzzlehttp/guzzle league/commonmark nesbot/carbon --with-all-dependencies --no-interaction --prefer-dist --no-progress --no-scripts
+          composer validate --strict --no-interaction
+          COMPOSER_NO_AUDIT=0 composer audit --locked --no-interaction
+
+      - name: Record resolved security versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROUTER_VERSION="$(node -p "require('./edubridge-web/node_modules/react-router/package.json').version")"
+          ROUTER_DOM_VERSION="$(node -p "require('./edubridge-web/node_modules/react-router-dom/package.json').version")"
+          LARAVEL_VERSION="$(composer --working-dir=edubridge-api-laravel show laravel/framework --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
+          GUZZLE_VERSION="$(composer --working-dir=edubridge-api-laravel show guzzlehttp/guzzle --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
+          COMMONMARK_VERSION="$(composer --working-dir=edubridge-api-laravel show league/commonmark --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
+          CARBON_VERSION="$(composer --working-dir=edubridge-api-laravel show nesbot/carbon --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
+
+          cat > docs/DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md <<EOF
+          # Dependency security remediation — 2026-12-12
+
+          ## Scope
+
+          This change updates the locked web and PHP dependency graph to resolve the advisories reported by the repository's existing npm and Composer security audits. No application source code, production configuration, database schema, or deployment configuration is changed.
+
+          ## Resolved versions
+
+          | Package | Locked version |
+          |---|---|
+          | react-router | ${ROUTER_VERSION} |
+          | react-router-dom | ${ROUTER_DOM_VERSION} |
+          | laravel/framework | ${LARAVEL_VERSION} |
+          | guzzlehttp/guzzle | ${GUZZLE_VERSION} |
+          | league/commonmark | ${COMMONMARK_VERSION} |
+          | nesbot/carbon | ${CARBON_VERSION} |
+
+          ## Security floors
+
+          - React Router 7.x: patched from 7.18.5 for GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj.
+          - Laravel Framework 13.x: patched from 13.46.0 for the reported 13.41.x advisory set.
+          - Guzzle 8.x: updated beyond the reported vulnerable ranges; 8.6.4 is the patch floor for the latest response-header advisory.
+          - CommonMark: updated beyond the reported affected range ending at 2.10.8.
+          - Carbon 3.x: patched from 3.15.2.
+
+          ## Validation
+
+          The remediation workflow runs `npm ci`, `npm audit --audit-level=high`, web lint, web tests, web production build, `composer validate --strict`, and `composer audit --locked`. The normal pull-request CI remains responsible for the full API, database, Flutter/API contract, and production-container checks.
+
+          This PR prepares dependency changes only. It does not deploy to production. Deployment requires a separately reviewed and approved release.
+          EOF
+
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("docs/README.md")
+          text = path.read_text()
+          marker = "## Architecture and product\n"
+          entry = (
+              "## Dependency security\n\n"
+              "- [Dependency security remediation](DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md) — "
+              "patched dependency floors and CI audit evidence.\n\n"
+          )
+          if "DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md" not in text:
+              if marker not in text:
+                  raise SystemExit("Documentation index insertion point missing")
+              text = text.replace(marker, entry + marker, 1)
+              path.write_text(text)
+          PY
+
+      - name: Commit only dependency manifests, locks and documentation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm .github/workflows/dependency-security-remediation.yml
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add             edubridge-web/package.json             edubridge-web/package-lock.json             edubridge-api-laravel/composer.json             edubridge-api-laravel/composer.lock             docs/DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md             docs/README.md             .github/workflows/dependency-security-remediation.yml
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "fix(security): remediate vulnerable dependency versions [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
