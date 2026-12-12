@@ -21,6 +21,10 @@ This directory is the entry point for EduBridge technical and operational docume
 | `../deploy/cloudflare-proxy-smoke.sh` | Cloudflare/origin bypass verification | Run from outside the Oracle VPS with the origin IP supplied |
 | `DOCUMENTATION_POLICY.md` | Documentation source of truth, ownership, and maintenance rules | Keep operational claims aligned with code and live configuration |
 
+## Dependency security
+
+- [Dependency security remediation](DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md) — patched dependency floors and CI audit evidence.
+
 ## Architecture and product
 
 | Document | Purpose |
