@@ -27,6 +27,6 @@ This change updates the locked web and PHP dependency graph to resolve the advis
 
 ## Validation
 
-The remediation workflow runs , , web lint, web tests, web production build, , and . The normal pull-request CI remains responsible for the full API, database, Flutter/API contract, and production-container checks.
+The remediation workflow completed successfully in both repositories: npm ci, npm audit --audit-level=high (0 vulnerabilities), web lint, web tests, web production build, Composer validation, and composer audit --locked (no security vulnerability advisories found). The normal pull-request CI remains responsible for the full API, database, Flutter/API contract, and production-container checks.
 
 This PR prepares dependency changes only. It does not deploy to production. Deployment requires a separately reviewed and approved release.
