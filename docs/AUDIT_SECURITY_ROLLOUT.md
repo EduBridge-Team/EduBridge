@@ -1,6 +1,6 @@
 # EduBridge security rollout and verification
 
-> Last verified: 2026-10-05
+> Last verified: 2026-12-12 (dependency remediation branch validation; not yet deployed)
 
 This document summarizes the security controls that are implemented in the current EduBridge stack, how they are deployed, and which operational items still require follow-up.
 
@@ -117,6 +117,21 @@ Mobile authentication tokens use secure platform storage. Logout/session-restora
 Security-sensitive writes use database transactions/locking where needed. Engagement/reward retry protection uses stable event identifiers/fingerprints so a retry does not duplicate rewards or state changes.
 
 Laravel migrations are the schema source of truth and CI validates a fresh PostgreSQL database.
+
+## Dependency security — 2026-12-12
+
+The dependency remediation branch updates the affected web and PHP package graph without changing application source code:
+
+- React Router / React Router DOM: 7.18.7.
+- Laravel Framework: 13.46.0.
+- Guzzle: 8.7.0.
+- League CommonMark: 2.10.12.
+- Carbon: 3.15.2.
+- Laravel Pint: 1.32.3.
+
+Branch validation passed: `npm audit --audit-level=high` reported zero vulnerabilities; web lint, tests and production build passed; `composer validate --strict` passed; and `composer audit --locked` reported no security advisories. The lockfile update also refreshed compatible transitive dependencies. See [dependency security remediation evidence](DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md).
+
+These changes are proposed in a pull request and are not deployed to production. Keep the production deployment separate and follow the normal reviewed release procedure after the PR is approved and merged.
 
 ## Deployment verification
 
