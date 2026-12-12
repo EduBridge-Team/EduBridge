@@ -4,6 +4,8 @@
 **Tracking:** [Jabalia DR issue #1389](https://github.com/EduBridge-Team/EduBridge/issues/1389); [Jabalia V2 parent #1364](https://github.com/EduBridge-Team/EduBridge/issues/1364).
 **Data boundary:** metadata and synthetic files only in public records; no student, guardian, teacher, medical, employee or decryption secret content.
 
+**Host identity update (2026-12-12):** The recovery VM's current OS hostname is `backup` (formerly `edubridge-backup`, renamed 2026-12-10). This dated acceptance record remains historical; its evidence and approval status are not changed by the hostname update.
+
 ## 1. Recovery evidence matrix
 
 | Gate | Verified outcome | Limits |
@@ -70,7 +72,7 @@ The [offsite ops](OFFSITE_BACKUP_OPERATIONS.md) documentation records daily R2 m
 | Schedules/freshness | Hourly health and three markers historically documented; Google Drive and R2 timers documented | Fresh non-secret timer status, marker ages, failure alerts, and review of actual schedules after changes |
 | Destruction and cleanup | Disposable CI runner cleaned; backup VM synthetic Drive folder **intentionally retained** | Approve narrow cleanup of that one synthetic drill ID only (no wildcard, sync or production backup deletions), then record outcome |
 
-**Next read-only command on `edubridge-backup` (no SSH clone or secrets exposure):**
+**Next read-only command on `backup` (formerly `edubridge-backup`; no SSH clone or secrets exposure):**
 
 ```bash
 (

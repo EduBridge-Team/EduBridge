@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only redacted DR evidence snapshot on edubridge-backup.
+"""Read-only redacted DR evidence snapshot on the renamed backup VM.
 
 Does not inspect plaintext files, decrypt keys, fetch documents, change
 providers, trigger backups, or record a claim of signed acceptance.
@@ -78,13 +78,18 @@ def restricted_file_status(path: Path) -> str:
         return "REVIEW: not found or inaccessible"
 
 
+def is_allowed_backup_operator(hostname: str, effective_uid: int) -> bool:
+    """Allow only the current backup VM short hostname and a non-root operator."""
+    return hostname.split(".")[0] == "backup" and effective_uid != 0
+
+
 def main() -> int:
     if len(sys.argv) != 2 or sys.argv[1] != "--audit":
         print("Usage: python3 scripts/jabalia_backup_readonly_audit.py --audit")
         print("This is a read-only metadata and local file-permission review.")
         return 2
-    if socket.gethostname().split(".")[0] != "edubridge-backup" or os.geteuid() == 0:
-        print("REFUSED: use the non-root backup operator on edubridge-backup")
+    if not is_allowed_backup_operator(socket.gethostname(), os.geteuid()):
+        print("REFUSED: use the non-root backup operator on backup")
         return 2
 
     now = dt.datetime.now(UTC)

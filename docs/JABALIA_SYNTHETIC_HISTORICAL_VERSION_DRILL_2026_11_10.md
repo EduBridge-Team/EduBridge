@@ -1,6 +1,6 @@
 # Synthetic encrypted historical-version recovery drill
 
-**Scope:** The operator runs this exclusively on the non-root `edubridge-backup` account. The procedure tests **rclone copy --backup-dir** with one fictional nonempty attachment in a completely new Google Drive `synthetic-recovery-drills/<UTC-random-ID>/` folder, never the real `data/` or root `versions/` trees. Actual retention duration and historical real backup restoration remain unverified.
+**Scope:** The operator runs this exclusively as the non-root `backup` account (the recovery VM was renamed from `edubridge-backup` on 2026-12-10). The procedure tests **rclone copy --backup-dir** with one fictional nonempty attachment in a completely new Google Drive `synthetic-recovery-drills/<UTC-random-ID>/` folder, never the real `data/` or root `versions/` trees. Actual retention duration and historical real backup restoration remain unverified.
 
 ## Evidence before this drill
 
@@ -12,7 +12,7 @@
 
 The source script `scripts/jabalia-synthetic-version-retention-drill.sh`:
 
-1. Refuses all hosts except `edubridge-backup`, root execution and missing RAM scratch / rclone remotes.
+1. Refuses all hosts except `backup`, root execution and missing RAM scratch / rclone remotes. The production names `yalla-server` and `primary`, plus the retired recovery name `edubridge-backup`, are rejected.
 2. Creates only fictional bytes tagged `ORIGINAL-A` and encrypts them via an ephemeral crypt backing directory using the **existing** rclone crypt remote (no config changes). Uploads ciphertext to its new unique Google Drive `current/` path.
 3. Rewrites only the fictional local fixture as `UPDATED-B`, encrypts to a *separate* ephemeral directory and runs `rclone copy --backup-dir <drill>/versions/<UTC> --ignore-times` **against its own new isolated `current/` directory only**.
 4. Independently downloads the historical A ciphertext and current B ciphertext from their respective synthetic folders. Verifies byte equality of each encrypted original to its downloaded counterpart using `rclone check --download`.

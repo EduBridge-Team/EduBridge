@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Independent, deliberately non-production rclone crypt -> Google Drive round trip.
-# Runs ONLY on the backup VM. Writes tiny synthetic ciphertext into a separate
+# Runs ONLY on the backup VM with short hostname `backup`. Writes tiny synthetic ciphertext into a separate
 # dedicated Drive folder, NEVER the real backup "data" or "versions" prefixes.
 set -Eeuo pipefail
 umask 077
@@ -12,8 +12,8 @@ if [[ "$#" != 1 || "${1:-}" != --execute ]]; then
   exit 2
 fi
 
-if [[ "$(hostname -s)" != edubridge-backup ]]; then
-  echo "REFUSED: run on edubridge-backup only, never on yalla-server" >&2
+if [[ "$(hostname -s)" != backup ]]; then
+  echo "REFUSED: run on backup only, never on yalla-server or primary" >&2
   exit 2
 fi
 if (( EUID == 0 )); then
