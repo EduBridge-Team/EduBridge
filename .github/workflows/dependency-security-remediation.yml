@@ -52,7 +52,8 @@ jobs:
         run: |
           set -euo pipefail
           composer require 'laravel/framework:^13.46' --no-update --no-interaction
-          composer update laravel/framework guzzlehttp/guzzle league/commonmark nesbot/carbon --with-all-dependencies --no-interaction --prefer-dist --no-progress --no-scripts
+          composer require --dev 'laravel/pint:^1.32' --no-update --no-interaction
+          composer update laravel/framework guzzlehttp/guzzle league/commonmark nesbot/carbon laravel/pint --with-all-dependencies --no-interaction --prefer-dist --no-progress --no-scripts
           composer validate --strict --no-interaction
           COMPOSER_NO_AUDIT=0 composer audit --locked --no-interaction
 
@@ -66,6 +67,7 @@ jobs:
           GUZZLE_VERSION="$(composer --working-dir=edubridge-api-laravel show guzzlehttp/guzzle --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
           COMMONMARK_VERSION="$(composer --working-dir=edubridge-api-laravel show league/commonmark --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
           CARBON_VERSION="$(composer --working-dir=edubridge-api-laravel show nesbot/carbon --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
+          PINT_VERSION="$(composer --working-dir=edubridge-api-laravel show laravel/pint --format=json | php -r '$d=json_decode(stream_get_contents(STDIN), true); echo $d["versions"][0] ?? "unknown";')"
 
           cat > docs/DEPENDENCY_SECURITY_REMEDIATION_2026_12_12.md <<EOF
           # Dependency security remediation — 2026-12-12
@@ -84,6 +86,7 @@ jobs:
           | guzzlehttp/guzzle | ${GUZZLE_VERSION} |
           | league/commonmark | ${COMMONMARK_VERSION} |
           | nesbot/carbon | ${CARBON_VERSION} |
+          | laravel/pint | ${PINT_VERSION} |
 
           ## Security floors
 
@@ -92,6 +95,7 @@ jobs:
           - Guzzle 8.x: updated beyond the reported vulnerable ranges; 8.6.4 is the patch floor for the latest response-header advisory.
           - CommonMark: updated beyond the reported affected range ending at 2.10.8.
           - Carbon 3.x: patched from 3.15.2.
+          - Laravel Pint: patched from 1.32.2.
 
           ## Validation
 
