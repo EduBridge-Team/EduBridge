@@ -58,6 +58,21 @@ rclone check /srv/edubridge-backups/encrypted \
 
 **Observed 2026-10-11/12:** Initial Google Drive copy had **32 matching encrypted objects**, total **3.984 MiB (4,177,720 bytes)**, **zero differences** using `rclone check --download --one-way`. A second copy into `data/` passed with the same 32 matching objects; the Google Drive systemd service and its health marker succeeded. Jabalia pull passed source-vs-destination SHA-256 comparison. A 48-hour simulated stale Google Drive marker correctly produced a critical failure. Telegram failure delivery and external Healthchecks.io DOWN notification were each tested using non-production test signals. Counts and sizes are a **dated sample**, not a recurring inventory or retention guarantee.
 
+## Live Google Drive verification and synthetic historical-version drill — 2026-12-13
+
+Operator-provided read-only checks on `backup` (`ubuntu`) reported the following:
+
+- Source `/srv/edubridge-backups/encrypted` and Google Drive `data/` each contained **180 objects / 54.708 MiB** at the inventory check.
+- `rclone check` with `--download --one-way --transfers 1 --checkers 2` completed with exit 0: **180 matching files, 0 differences, 0 missing on Drive, and 0 read errors**.
+- A `rclone copy --dry-run` against the real `data/` destination checked 180/180 objects, reported 0 B transferred and exit 0. The real `data/` inventory was unchanged. The real root `versions/` prefix remained absent in the before/after read-only probes; the dry-run did not create its proposed timestamped path.
+- `rclone backend features gdrive-offsite:` on the installed Ubuntu package reported `Move=true`, `Copy=true`, `DirMove=true`, and MD5 support. Installed package: `1.60.1+dfsg-3ubuntu0.24.04.6`; no package upgrade was performed.
+- The operator then executed the pinned synthetic drill from EduBridge `main` commit `967d695a92f740f1f54d5aa2cf506c26211c5085` (Git blob SHA-1 `b22e544bdd600ce4daea358210dd75db44f486ec`). Drill ID: `20261213T231515Z-50d4e9a1e14ccbce`. Initial A upload, isolated B overwrite using `--backup-dir`, independent ciphertext downloads/checks, and exact separate decrypt/content checks all passed; shell result `0`.
+- The encrypted synthetic prefix remains on Google Drive for reviewed cleanup. No real `data/` or root `versions/` objects were modified by the drill.
+
+**Interpretation:** The configured Google Drive backend and installed rclone binary passed a functional synthetic `--backup-dir` historical-version preservation/recovery test. The absent real root `versions/` prefix is consistent with the current dry-run finding no files to copy or replace; it is not evidence that real historical versions exist or were recovered.
+
+**Still unverified:** availability/recovery of real historical production objects; any provider lifecycle or retention duration; independent GPG/crypt key escrow; full coordinated real Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Keep issues #1389 and #1364 open. No Rclone upgrade, real backup overwrite, `sync`, delete, purge, or retention operation was performed.
+
 ## Key custody and secrets
 
 - Never commit `rclone.conf`, `*.env`, OAuth tokens, crypt passwords, SSH private keys, GPG passwords, Telegram bot credentials or Healthchecks ping URLs.
