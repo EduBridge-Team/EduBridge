@@ -28,6 +28,24 @@ bash scripts/jabalia-synthetic-version-retention-drill.sh --execute
 
 If GitHub SSH access is unavailable on the backup VM, use the **pinned merge SHA** HTTPS raw source of this script; download and validate it first before executing. Never pipe a remote URL directly to `bash`.
 
+## Executed evidence — 2026-12-13 23:15 UTC
+
+**Status:** PASS — operator-provided terminal output from the non-root `ubuntu` account on `backup`.
+
+- The script was fetched from pinned EduBridge `main` commit `967d695a92f740f1f54d5aa2cf506c26211c5085`; the downloaded Git blob SHA-1 matched `b22e544bdd600ce4daea358210dd75db44f486ec`.
+- Host/user guard passed (`backup`, `ubuntu`); both required remotes were present; `bash -n` passed.
+- **Drill ID:** `20261213T231515Z-50d4e9a1e14ccbce`.
+- Initial synthetic encrypted A uploaded: PASS.
+- Updated synthetic encrypted B uploaded with isolated `--backup-dir`: PASS.
+- Both ciphertext versions matched independent downloads: PASS.
+- Original A and current B were independently decrypted and matched their exact distinct expected contents: PASS.
+- Final result: `PASS: isolated encrypted Google Drive historical-version recovery`; shell result `0`.
+- The unique encrypted synthetic prefix was intentionally retained for reviewed cleanup.
+
+**Isolation:** The script used only `synthetic-recovery-drills/<Drill ID>/`. It did not write to the real `data/` or root `versions/` prefixes, and did not read real database dumps or teacher/admission attachments. The temporary RAM scratch directory was removed by the script.
+
+**Limits:** This proves the configured Google Drive backend can preserve and recover an overwritten **synthetic encrypted object** using `--backup-dir`. It does not prove that real historical production objects exist or can be restored, any retention duration or lifecycle guarantee, independent GPG/crypt key escrow, a coherent Jabalia database + private-file recovery, application authorization, measured RPO/RTO, or institutional sign-off. Keep issues #1389 and #1364 open.
+
 ## Expected acceptance
 
 Expected final message: `PASS: isolated encrypted Google Drive historical-version recovery`. Record the unique Drill ID, all redacted PASS/BLOCKER messages and UTC observed time in [Issue #1389](https://github.com/EduBridge-Team/EduBridge/issues/1389). The remote synthetic folder remains for later narrowly authorized cleanup. Never run a recursive deletion on the real backup `data/` or `versions/` prefixes.
