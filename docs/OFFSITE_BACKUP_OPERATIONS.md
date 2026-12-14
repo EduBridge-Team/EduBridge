@@ -89,6 +89,20 @@ Operator-provided read-only evidence from `backup` (`ubuntu`):
 
 **Still unverified:** exact identity and contents of the legacy 32-object set; real historical restore usability; provider lifecycle/retention duration; independent GPG/crypt key escrow; coordinated Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Keep issues #1389 and #1364 open.
 
+## Real historical legacy-set recovery — 2026-12-14
+
+Operator-provided output from non-root `ubuntu@backup`:
+
+- Four opaque encrypted-name prefixes outside `data/` contained 32 objects / 4,177,720 encrypted bytes, matching the dated 2026-10-11/12 initial-copy sample by count and size.
+- All 32 objects were downloaded to private `/dev/shm` scratch. Each prefix passed `rclone check --download` against its downloaded ciphertext.
+- The existing `backupcrypt` configuration decrypted the set: 32 files / 4,175,384 plaintext bytes.
+- Non-content-revealing manifest SHA-256: `9236eeb3ac9348f44728bbb1d633b8f81e209b5ee0aaeb90fc92f830d4812c4c`.
+- `HISTORICAL_DECRYPTION=PASS`, `HISTORICAL_RECOVERY=PASS`, `SCRATCH_CLEANUP=PASS`, `RESULT=0`.
+
+No remote object was changed. Real `data/` and root `versions/` were not written. Temporary ciphertext and plaintext scratch were removed; names and contents were not disclosed.
+
+**Limit:** Files were decrypted and hashed but not semantically classified or used in a logical database/application restore. Retention duration, independent key escrow, coordinated Jabalia DB + teacher/admission private-file recovery, application authorization, RPO/RTO and institutional sign-off remain open. Root `versions/` remains empty in the recorded inventory.
+
 ## Key custody and secrets
 
 - Never commit `rclone.conf`, `*.env`, OAuth tokens, crypt passwords, SSH private keys, GPG passwords, Telegram bot credentials or Healthchecks ping URLs.
