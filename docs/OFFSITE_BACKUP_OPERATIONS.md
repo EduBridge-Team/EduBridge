@@ -73,6 +73,22 @@ Operator-provided read-only checks on `backup` (`ubuntu`) reported the following
 
 **Still unverified:** availability/recovery of real historical production objects; any provider lifecycle or retention duration; independent GPG/crypt key escrow; full coordinated real Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Keep issues #1389 and #1364 open. No Rclone upgrade, real backup overwrite, `sync`, delete, purge, or retention operation was performed.
 
+## Google Drive inventory and legacy pre-`data/` copy review — 2026-12-14
+
+Operator-provided read-only evidence from `backup` (`ubuntu`):
+
+- Local encrypted source and Google Drive `data/` each contained **182 objects / 58,299,712 bytes**. A full two-way `rclone check --download` completed with exit 0: **182 matching, 0 different, 0 source-only, 0 Drive-only, 0 errors**.
+- Recursive Drive inventory: **220 files / 62,478,058 bytes** total: `data/` 182 files / 58,299,712 bytes; root `versions/` 0 files; `synthetic-recovery-drills/` 6 files / 626 bytes; and four encrypted-name directory prefixes outside `data/` containing **32 files / 4,177,720 bytes**.
+- The 32-object count and exact byte total match the dated 2026-10-11/12 initial-copy sample recorded earlier in this document. This is strong evidence that the four prefixes are the legacy pre-`data/` copy, but exact object identity has not yet been proven by retrieval/decryption.
+- Read-only checks reported Drive quota 15 GiB total, 59.584 MiB used, 14.877 GiB free, and Trash 0 B. Recursive `--drive-trashed-only` inventory returned zero files.
+- Rclone config inspection showed `use_trash` at its default (`true`) and `keep_revision_forever` at its default (`false`). These are client defaults, not proof of a provider-wide retention/lifecycle policy.
+- Root crontab search found zero matching cleanup/backup lines. The ubuntu crontab was unavailable to the non-root check. The checked systemd timer list showed no explicit Google Drive cleanup timer; this does not rule out Google Workspace/Vault policy or provider-side lifecycle settings.
+- A read-only comparison of each legacy prefix against the **current** local source returned exit 1 because the remote objects were absent from that current source path. This does not show corruption and is not a valid historical-content comparison against a newer source tree.
+
+**Next gate:** retrieve the 32 legacy encrypted objects into private isolated scratch, verify the downloaded ciphertext, and attempt decryption/recovery only after separate explicit approval for this real historical backup set. Do not write to real `data/` or root `versions/`, and do not delete or untrash anything.
+
+**Still unverified:** exact identity and contents of the legacy 32-object set; real historical restore usability; provider lifecycle/retention duration; independent GPG/crypt key escrow; coordinated Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Keep issues #1389 and #1364 open.
+
 ## Key custody and secrets
 
 - Never commit `rclone.conf`, `*.env`, OAuth tokens, crypt passwords, SSH private keys, GPG passwords, Telegram bot credentials or Healthchecks ping URLs.
