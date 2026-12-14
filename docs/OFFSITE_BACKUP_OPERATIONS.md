@@ -119,7 +119,18 @@ Operator-provided output from a second isolated RAM-scratch retrieval/decryption
 - This was MIME-type metadata only. `application/octet-stream` remains a generic/undetermined classification for 18 files; the output does not identify their semantic formats or contents.
 - No filenames or file contents were printed. The recovered files were not used in a database/application restore, and no remote object was modified.
 
-**Next classification gate:** inspect full `file` signature descriptions for the 18 generic octet-stream files without printing paths or contents. If a recognized archive or database format is found, document that evidence separately before any format-specific listing or restore test.
+**Next classification gate:** all 18 generic files have now been identified by signature as PostgreSQL custom database dump archives. Inspect them with `pg_restore --list` and full archive reads to `/dev/null`, without printing names or contents. Any logical database restore requires separate explicit approval.
+
+### PostgreSQL archive signature classification — 2026-12-14
+
+Operator-provided output from an isolated RAM-scratch re-download/decryption and file-signature scan:
+
+- All **18** files previously reported as `application/octet-stream` have the `PostgreSQL custom database dump - v1.16-0` signature.
+- `GENERIC_FILES=18`, `SIGNATURE_CLASSIFICATION=PASS`, `SCRATCH_CLEANUP=PASS`, `RESULT=0`.
+- Together with the previous MIME inventory, the 32-file legacy set contains 18 PostgreSQL custom-format dump archives, 3 JPEG files, 5 PNG files and 6 `text/plain` files.
+- This identifies the archive format signature only. It does not establish archive readability, database identity, dump completeness, successful `pg_restore`, or logical/application recovery.
+
+**Next gate:** on `backup`, use the installed PostgreSQL client in a no-database, read-only archive inspection: `pg_restore --list` for all 18 dumps and a full archive-to-`/dev/null` read to test decompression. Summarize only counts and version metadata; do not print database names, table/object names, SQL, or data. A logical restore into a disposable isolated PostgreSQL instance requires a separate explicit approval.
 
 ## Key custody and secrets
 
