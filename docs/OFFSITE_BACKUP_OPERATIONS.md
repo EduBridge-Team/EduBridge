@@ -103,6 +103,24 @@ No remote object was changed. Real `data/` and root `versions/` were not written
 
 **Limit:** Files were decrypted and hashed but not semantically classified or used in a logical database/application restore. Retention duration, independent key escrow, coordinated Jabalia DB + teacher/admission private-file recovery, application authorization, RPO/RTO and institutional sign-off remain open. Root `versions/` remains empty in the recorded inventory.
 
+### Metadata-only MIME classification — 2026-12-14
+
+Operator-provided output from a second isolated RAM-scratch retrieval/decryption run:
+
+| Detected MIME type | Files | Plaintext bytes |
+|---|---:|---:|
+| `application/octet-stream` | 18 | 3,552,526 |
+| `image/jpeg` | 3 | 140,385 |
+| `image/png` | 5 | 482,287 |
+| `text/plain` | 6 | 186 |
+| **Total** | **32** | **4,175,384** |
+
+- Totals reconcile exactly with the prior decrypted inventory. `CLASSIFICATION=PASS`, `SCRATCH_CLEANUP=PASS`, `RESULT=0`.
+- This was MIME-type metadata only. `application/octet-stream` remains a generic/undetermined classification for 18 files; the output does not identify their semantic formats or contents.
+- No filenames or file contents were printed. The recovered files were not used in a database/application restore, and no remote object was modified.
+
+**Next classification gate:** inspect full `file` signature descriptions for the 18 generic octet-stream files without printing paths or contents. If a recognized archive or database format is found, document that evidence separately before any format-specific listing or restore test.
+
 ## Key custody and secrets
 
 - Never commit `rclone.conf`, `*.env`, OAuth tokens, crypt passwords, SSH private keys, GPG passwords, Telegram bot credentials or Healthchecks ping URLs.
