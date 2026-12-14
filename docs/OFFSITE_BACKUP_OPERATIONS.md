@@ -10,7 +10,7 @@
 - Main and Jabalia run separate PostgreSQL 17 instances. A PostgreSQL dump **does not** contain R2 media.
 - Restricted R2 remote `r2source:` provides read-only access to **four** buckets: `edubridge-media`, `edubridge-private`, `edubridge-jabalia-media`, and `edubridge-jabalia-private`. The main database backup is also uploaded separately to private R2 by the production backup process.
 - `backupcrypt:` is an rclone crypt remote backed by `/srv/edubridge-backups/encrypted` on the backup VM. The R2 mirror and Jabalia dump are stored there encrypted, including timestamped old versions.
-- `gdrive-offsite:` is a separate Google Drive remote. It copies **the raw encrypted local directory**, not plaintext or decrypted `backupcrypt:` content, to `EduBridge-Encrypted-Offsite-Backups/data`. Changed objects go to the sibling `versions/<UTC timestamp>` directory via `--backup-dir`. An earlier, verified 32-file copy also remains at the Drive folder root. Use `rclone copy`, **never `sync`**.
+- `gdrive-offsite:` is a separate Google Drive remote. It copies **the raw encrypted local directory**, not plaintext or decrypted `backupcrypt:` content, to `EduBridge-Encrypted-Offsite-Backups/data`. Changed objects go to the sibling `versions/<UTC timestamp>` directory via `--backup-dir`. The earlier 32-object encrypted legacy set remains under four opaque directory prefixes outside `data/`; it was downloaded, ciphertext-verified and decrypted successfully on 2026-12-14 (see dated evidence below). Use `rclone copy`, **never `sync`**.
 - Google Drive is a third copy in a different provider account, **not a substitute for encrypted recovery-key escrow**.
 
 ## Live tasks, schedules and validation
@@ -79,15 +79,15 @@ Operator-provided read-only evidence from `backup` (`ubuntu`):
 
 - Local encrypted source and Google Drive `data/` each contained **182 objects / 58,299,712 bytes**. A full two-way `rclone check --download` completed with exit 0: **182 matching, 0 different, 0 source-only, 0 Drive-only, 0 errors**.
 - Recursive Drive inventory: **220 files / 62,478,058 bytes** total: `data/` 182 files / 58,299,712 bytes; root `versions/` 0 files; `synthetic-recovery-drills/` 6 files / 626 bytes; and four encrypted-name directory prefixes outside `data/` containing **32 files / 4,177,720 bytes**.
-- The 32-object count and exact byte total match the dated 2026-10-11/12 initial-copy sample recorded earlier in this document. This is strong evidence that the four prefixes are the legacy pre-`data/` copy, but exact object identity has not yet been proven by retrieval/decryption.
+- The 32-object count and exact byte total match the dated 2026-10-11/12 initial-copy sample. On 2026-12-14, all 32 objects (4,177,720 encrypted bytes) were downloaded, each prefix passed `rclone check --download`, and the existing `backupcrypt` configuration decrypted 32 files (4,175,384 plaintext bytes). Manifest SHA-256: `9236eeb3ac9348f44728bbb1d633b8f81e209b5ee0aaeb90fc92f830d4812c4c`; RAM scratch cleanup passed.
 - Read-only checks reported Drive quota 15 GiB total, 59.584 MiB used, 14.877 GiB free, and Trash 0 B. Recursive `--drive-trashed-only` inventory returned zero files.
 - Rclone config inspection showed `use_trash` at its default (`true`) and `keep_revision_forever` at its default (`false`). These are client defaults, not proof of a provider-wide retention/lifecycle policy.
 - Root crontab search found zero matching cleanup/backup lines. The ubuntu crontab was unavailable to the non-root check. The checked systemd timer list showed no explicit Google Drive cleanup timer; this does not rule out Google Workspace/Vault policy or provider-side lifecycle settings.
 - A read-only comparison of each legacy prefix against the **current** local source returned exit 1 because the remote objects were absent from that current source path. This does not show corruption and is not a valid historical-content comparison against a newer source tree.
 
-**Next gate:** retrieve the 32 legacy encrypted objects into private isolated scratch, verify the downloaded ciphertext, and attempt decryption/recovery only after separate explicit approval for this real historical backup set. Do not write to real `data/` or root `versions/`, and do not delete or untrash anything.
+**Next gate:** classify the recovered files using metadata and file signatures only, without printing names or contents. Decide whether a specific logical database/application restore is warranted. Do not write to real `data/` or root `versions/`, and do not delete or untrash anything.
 
-**Still unverified:** exact identity and contents of the legacy 32-object set; real historical restore usability; provider lifecycle/retention duration; independent GPG/crypt key escrow; coordinated Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Keep issues #1389 and #1364 open.
+**Still unverified:** semantic classification or logical restore of the recovered legacy files; provider lifecycle/retention duration; independent GPG/crypt key escrow; coordinated Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Root `versions/` remained empty in the recorded inventory. Keep issues #1389 and #1364 open.
 
 ## Real historical legacy-set recovery — 2026-12-14
 
