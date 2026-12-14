@@ -1,6 +1,6 @@
 # Synthetic encrypted historical-version recovery drill
 
-**Scope:** The operator runs this exclusively as the non-root `backup` account (the recovery VM was renamed from `edubridge-backup` on 2026-12-10). The procedure tests **rclone copy --backup-dir** with one fictional nonempty attachment in a completely new Google Drive `synthetic-recovery-drills/<UTC-random-ID>/` folder, never the real `data/` or root `versions/` trees. Actual retention duration and historical real backup restoration remain unverified.
+**Scope:** The operator runs this exclusively as the non-root `backup` account (the recovery VM was renamed from `edubridge-backup` on 2026-12-10). The procedure tests **rclone copy --backup-dir** with one fictional nonempty attachment in a completely new Google Drive `synthetic-recovery-drills/<UTC-random-ID>/` folder, never the real `data/` or root `versions/` trees. A separate real 32-object legacy encrypted set was downloaded and decrypted successfully on 2026-12-14 (see evidence below); retention duration and logical application restoration remain unverified.
 
 ## Evidence before this drill
 
@@ -45,6 +45,21 @@ If GitHub SSH access is unavailable on the backup VM, use the **pinned merge SHA
 **Isolation:** The script used only `synthetic-recovery-drills/<Drill ID>/`. It did not write to the real `data/` or root `versions/` prefixes, and did not read real database dumps or teacher/admission attachments. The temporary RAM scratch directory was removed by the script.
 
 **Limits:** This proves the configured Google Drive backend can preserve and recover an overwritten **synthetic encrypted object** using `--backup-dir`. It does not prove that real historical production objects exist or can be restored, any retention duration or lifecycle guarantee, independent GPG/crypt key escrow, a coherent Jabalia database + private-file recovery, application authorization, measured RPO/RTO, or institutional sign-off. Keep issues #1389 and #1364 open.
+
+## Real historical legacy-set recovery — 2026-12-14
+
+**Status:** PASS — operator-provided terminal output from non-root `ubuntu@backup`. This is separate from the synthetic A/B drill above.
+
+- Four opaque encrypted-name directory prefixes outside Google Drive `data/` were inventoried as 32 objects / **4,177,720 encrypted bytes**, matching the dated 2026-10-11/12 initial-copy sample by exact count and total size.
+- Prefix inventory was confirmed individually: 1 object / 58 bytes; 2 / 140 bytes; 26 / 3,655,922 bytes; and 3 / 521,600 bytes.
+- All 32 ciphertext objects were downloaded into private `/dev/shm` scratch. The local encrypted inventory remained 32 objects / 4,177,720 bytes.
+- Each of the four remote prefixes passed `rclone check --download` against its local downloaded copy. `CIPHERTEXT_INTEGRITY=PASS`.
+- The existing `backupcrypt` crypt configuration decrypted the downloaded set successfully. The operator's non-content-revealing validation reported **32 decrypted files / 4,175,384 plaintext bytes** and manifest SHA-256 `9236eeb3ac9348f44728bbb1d633b8f81e209b5ee0aaeb90fc92f830d4812c4c`.
+- `HISTORICAL_DECRYPTION=PASS`, `HISTORICAL_RECOVERY=PASS`, `SCRATCH_CLEANUP=PASS`, and `RESULT=0`.
+
+**Safety:** This was a read-only retrieval from the four legacy Google Drive prefixes plus local decryption in RAM scratch. No Google Drive object was changed, and the real `data/` and root `versions/` prefixes were not written. Temporary plaintext and ciphertext scratch were removed. Filenames and contents were not printed or sent to GitHub.
+
+**Evidence boundary:** This verifies that the 32-object legacy encrypted set can be downloaded, byte-checked against Google Drive, and decrypted with the currently configured `backupcrypt` key. It does not establish the semantic content/type of those files, a logical PostgreSQL/application restore, a coordinated database + teacher/admission private-file restore, provider retention duration/lifecycle, independent GPG/crypt key escrow, RPO/RTO, or institutional sign-off. Do not infer that root `versions/` is populated; it remains empty in the recorded inventory.
 
 ## Expected acceptance
 
