@@ -61,6 +61,20 @@ If GitHub SSH access is unavailable on the backup VM, use the **pinned merge SHA
 
 **Evidence boundary:** This verifies that the 32-object legacy encrypted set can be downloaded, byte-checked against Google Drive, and decrypted with the currently configured `backupcrypt` key. It does not establish the semantic content/type of those files, a logical PostgreSQL/application restore, a coordinated database + teacher/admission private-file restore, provider retention duration/lifecycle, independent GPG/crypt key escrow, RPO/RTO, or institutional sign-off. Do not infer that root `versions/` is populated; it remains empty in the recorded inventory.
 
+## Real historical legacy-set recovery — 2026-12-14 18:04 UTC
+
+**Status:** PASS — operator-provided terminal evidence from non-root `ubuntu@backup`.
+
+- Four opaque encrypted-name prefixes outside `data/` contained **32 objects / 4,177,720 encrypted bytes**. Their count and byte total match the dated 2026-10-11/12 initial-copy sample.
+- All 32 objects were downloaded to private `/dev/shm` scratch. Each of the four prefixes passed `rclone check --download` against its local ciphertext copy.
+- The existing `backupcrypt` configuration decrypted the set successfully: **32 files / 4,175,384 plaintext bytes**.
+- Non-content-revealing manifest SHA-256: `9236eeb3ac9348f44728bbb1d633b8f81e209b5ee0aaeb90fc92f830d4812c4c`.
+- `HISTORICAL_DECRYPTION=PASS`, `HISTORICAL_RECOVERY=PASS`, `SCRATCH_CLEANUP=PASS`, `RESULT=0`.
+
+**Safety:** Read-only retrieval from the four legacy prefixes and local decryption in RAM scratch only. No Google Drive object was changed; real `data/` and root `versions/` were not written. Temporary ciphertext and plaintext scratch were removed. Filenames and contents were not printed or sent to GitHub.
+
+**Evidence boundary:** This verifies download, ciphertext integrity and decryption of the 32-object legacy set using the currently configured `backupcrypt` key. It does not establish the semantic file types, a logical PostgreSQL/application restore, coordinated database + teacher/admission private-file recovery, provider retention duration/lifecycle, independent GPG/crypt key escrow, RPO/RTO, or institutional sign-off. Root `versions/` remains empty in the recorded inventory.
+
 ## Expected acceptance
 
 Expected final message: `PASS: isolated encrypted Google Drive historical-version recovery`. Record the unique Drill ID, all redacted PASS/BLOCKER messages and UTC observed time in [Issue #1389](https://github.com/EduBridge-Team/EduBridge/issues/1389). The remote synthetic folder remains for later narrowly authorized cleanup. Never run a recursive deletion on the real backup `data/` or `versions/` prefixes.
