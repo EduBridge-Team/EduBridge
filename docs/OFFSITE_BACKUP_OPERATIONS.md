@@ -85,9 +85,9 @@ Operator-provided read-only evidence from `backup` (`ubuntu`):
 - Root crontab search found zero matching cleanup/backup lines. The ubuntu crontab was unavailable to the non-root check. The checked systemd timer list showed no explicit Google Drive cleanup timer; this does not rule out Google Workspace/Vault policy or provider-side lifecycle settings.
 - A read-only comparison of each legacy prefix against the **current** local source returned exit 1 because the remote objects were absent from that current source path. This does not show corruption and is not a valid historical-content comparison against a newer source tree.
 
-**Next gate:** classify the recovered files using metadata and file signatures only, without printing names or contents. Decide whether a specific logical database/application restore is warranted. Do not write to real `data/` or root `versions/`, and do not delete or untrash anything.
+**Next gate:** all 18 PostgreSQL custom-format archives passed `pg_restore --list` and full reads to `/dev/null` with PostgreSQL 17.11. Perform a read-only capacity/isolation preflight first. Any disposable logical PostgreSQL restore requires separate explicit approval for the isolated target, resource limits and cleanup plan. Do not write to real `data/` or root `versions/`.
 
-**Still unverified:** semantic classification or logical restore of the recovered legacy files; provider lifecycle/retention duration; independent GPG/crypt key escrow; coordinated Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Root `versions/` remained empty in the recorded inventory. Keep issues #1389 and #1364 open.
+**Still unverified:** logical PostgreSQL restore and application validation; provider lifecycle/retention duration; independent GPG/crypt key escrow; coordinated Jabalia database + teacher/admission private-file offsite recovery; application authorization; RPO/RTO; and institutional sign-off. Root `versions/` remained empty in the recorded inventory. Keep issues #1389 and #1364 open.
 
 ## Real historical legacy-set recovery — 2026-12-14
 
@@ -131,6 +131,19 @@ Operator-provided output from an isolated RAM-scratch re-download/decryption and
 - This identifies the archive format signature only. It does not establish archive readability, database identity, dump completeness, successful `pg_restore`, or logical/application recovery.
 
 **Next gate:** on `backup`, use the installed PostgreSQL client in a no-database, read-only archive inspection: `pg_restore --list` for all 18 dumps and a full archive-to-`/dev/null` read to test decompression. Summarize only counts and version metadata; do not print database names, table/object names, SQL, or data. A logical restore into a disposable isolated PostgreSQL instance requires a separate explicit approval.
+
+### PostgreSQL custom-archive readability validation — 2026-12-14
+
+Operator-provided read-only archive inspection on `backup`: PostgreSQL client `pg_restore 17.11 (Ubuntu 17.11-1.pgdg24.04+2)`.
+
+- All **18/18** files with the PostgreSQL custom archive signature passed `pg_restore --list`.
+- All **18/18** archives passed a full `pg_restore --exit-on-error --file=/dev/null` read; no database connection or SQL execution occurred.
+- TOC entry counts ranged from **359 to 665**; 18 archives were found, 18 passed, 0 failed.
+- `POSTGRES_ARCHIVE_VALIDATION=PASS`, `SCRATCH_CLEANUP=PASS`, `RESULT=0`.
+
+**Evidence boundary:** This proves the archives can be indexed and fully read by the PostgreSQL 17.11 client. It does not prove database identity, logical restore success, extension availability, schema/data consistency, application compatibility, or coordinated media/private-file recovery.
+
+**Next gate:** first perform a read-only capacity and isolation preflight on `backup`. A disposable PostgreSQL 17 logical restore is a separate write operation and must not be started until the operator explicitly approves the proposed isolated target, resource limits, and cleanup plan. Never restore into an existing or production database.
 
 ## Key custody and secrets
 
